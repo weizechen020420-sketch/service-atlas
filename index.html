@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Service Atlas · Regional AI reliability</title>
+<style>
+:root{--ink:#192e45;--muted:#54677c;--paper:#f1f4f8;--line:#d6e0eb;--accent:#2356b9;--good:#096d59;--bad:#ab3e14}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+a{color:var(--accent);text-underline-offset:3px}
+main,nav{max-width:1180px;margin:auto;padding:0 26px}
+nav,.row,.head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+nav{height:auto;min-height:70px;border-bottom:1px solid var(--line);font-size:14px;padding-block:13px}
+nav strong{letter-spacing:1px;text-transform:uppercase}
+nav strong:before{content:"";display:inline-block;width:16px;height:16px;vertical-align:-2px;margin-right:9px;border-radius:50%;background:conic-gradient(var(--accent) 60%,#59beb9 0 77%,#f37f42 0)}
+nav a+a{margin-left:16px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,4vw,43px);max-width:820px;line-height:1.12;letter-spacing:-.04em}
+h2{font-size:20px;line-height:1.3;letter-spacing:-.02em}
+.head{margin:30px 0 22px}
+.eyebrow{font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:bold;margin-bottom:7px;color:var(--accent)}
+small,.sub{color:var(--muted);font-size:14px}
+button,select,input{font:inherit;max-width:100%}
+button,select{border:1px solid #c0cee0;background:white;color:var(--ink);font-size:14px;font-weight:600;border-radius:8px;padding:10px 14px;cursor:pointer}
+button:hover{border-color:var(--accent);background:#f3f7fc}
+button[aria-pressed=true],#download{color:white;border-color:var(--accent);background:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ed831c;outline-offset:3px}
+.filters{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}
+.filters .row{gap:6px}
+label{font-size:14px;font-weight:600}
+select{margin-left:6px}
+.panel{border:1px solid var(--line);background:white;border-radius:16px;padding:22px;margin-top:16px}
+.hero{background:#142f50;border:none;color:white;padding:24px}
+.hero small{color:#c3d6eb}
+.hero .row>strong{font-size:17px}
+#status{font-size:13px;background:#b8efda;color:#094737;padding:5px 12px;border-radius:6px}
+#status.warning{background:#ffdfbb;color:#753014}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:20px}
+.cards div{border-left:1px solid #405975;padding-left:20px;min-width:0}
+.cards div:first-child{padding-left:0;border:none}
+.cards b{display:block;font-size:clamp(23px,2.7vw,34px);line-height:1.3;letter-spacing:-.04em;margin:5px 0;overflow-wrap:anywhere}
+.cards b.warning{color:#ffbc87}
+.grid{display:grid;grid-template-columns:1.7fr 1fr;gap:16px}
+.grid>section{min-width:0}
+#bars{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin:14px 0 10px}
+#bars button{background:white;padding:3px 1px 4px;border-radius:6px;border:1px solid transparent;font-weight:500;color:var(--muted);font-size:12px}
+#bars button[aria-pressed=true]{background:#eaf1ff;color:#103e99;border-color:#3567c9;font-weight:700}
+#bars button:hover{border-color:#97adcf}
+.track{display:flex;align-items:end;height:84px;margin:6px 12%;background:#f0f4f9;border-radius:4px}
+.fill{display:block;width:100%;background:#48817f;border-radius:4px 4px 0 0}
+.fill.over{background:#d26835}
+#end{accent-color:var(--accent);width:100%;margin:8px 0}
+#note h2{margin-bottom:10px}
+#note p{font-size:15px}
+#note p+p{margin-top:12px}
+#note{background:#e4ebf9;border-color:#cfdaec}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+th,td{padding:11px 9px;border-top:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:13px;color:var(--muted);border-top:none}
+tbody tr.selected{background:#edf3ff}
+td.warning{color:var(--bad);font-weight:700}
+td.ok{color:var(--good);font-weight:700}
+details{margin:16px 0 26px;font-size:15px}
+summary{cursor:pointer;font-weight:650}
+details p,details label{display:block;margin-top:12px}
+#message{color:var(--bad);font-weight:600}
+[hidden]{display:none!important}
+@media(max-width:850px){.grid{grid-template-columns:1fr;gap:0}.cards{grid-template-columns:1fr 1fr}.cards div:nth-child(3){padding-left:0;border:none}th,td{padding:9px 4px}}
+@media(max-width:620px){main,nav{padding-inline:14px}.head{margin:20px 0 16px}.panel{padding:15px}button,select{padding:9px 10px}#bars{gap:2px}#bars b{display:none}#bars button{font-size:11px}.cards{column-gap:10px}.cards div{padding-left:9px}.cards small{font-size:12px}.track{height:65px}.hero .row>strong{font-size:15px}thead{display:none}table,tbody,tr{display:block}tbody tr{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:8px}th,td{display:flex;justify-content:space-between;gap:10px;padding:5px;border:none}td:before{content:attr(data-label);color:var(--muted);font-weight:400}}
+@media(max-width:380px){#bars{grid-template-columns:repeat(5,minmax(0,1fr))}#bars button{font-size:11px;letter-spacing:0}.track{height:46px}}
+</style>
+</head>
+<body>
+<nav><strong>Service Atlas</strong><div><a href="#guide">中文导读</a><a href="https://github.com/weizechen020420-sketch/service-atlas">Source &amp; method</a></div></nav>
+<main>
+<header class="head"><div><p class="eyebrow" id="source">Synthetic incident · AI routing</p><h1>Where did the service miss its target?</h1></div>
+<button id="download" disabled>Export handoff ↓</button></header>
+<p id="message" role="status">Loading replay…</p>
+<div id="app" hidden>
+<div class="filters">
+<div class="row" role="group" aria-label="Region"><button data-scope="Global">Global</button><button data-scope="APAC">APAC</button><button data-scope="EMEA">EMEA</button><button data-scope="AMER">AMER</button></div>
+<label>Routing <select id="policy"><option value="primary">Primary only</option><option value="fallback">Fallback</option><option value="checked">Checked fallback</option></select></label>
+</div>
+<section class="panel hero" aria-live="polite">
+<div class="row"><strong id="period"></strong><strong id="status"></strong></div>
+<div class="cards">
+<div><small>On time · target 99%</small><b id="ontime"></b><small id="missed"></small></div>
+<div><small>Valid · target 99.5%</small><b id="quality"></b><small id="labels"></small></div>
+<div><small>Misses left in budget</small><b id="budget"></b><small id="burn"></small></div>
+<div><small>Est. spend · USD</small><b id="cost"></b><small id="volume"></small></div>
+</div>
+</section>
+<div class="grid">
+<section class="panel">
+<h2>How fast did the budget burn?</h2>
+<p class="sub">Each bar covers the preceding 15 minutes. Orange means above 1×. Select an end time.</p>
+<div id="bars" role="group" aria-label="UTC window end times"></div>
+<label for="end">Window end · <span id="clock"></span></label>
+<input id="end" type="range" min="0" max="9" value="5" step="1">
+<p class="sub" id="rule"></p>
+</section>
+<section class="panel" id="note">
+<div class="eyebrow">Next shift</div>
+<h2 id="headline"></h2><p id="action"></p><p id="contrast"></p>
+</section>
+</div>
+<section class="panel">
+<div class="row"><h2>Compare routing decisions</h2><small id="count"></small></div>
+<table aria-label="Policy outcomes"><thead><tr><th>Policy</th><th>On time</th><th>Valid on time</th><th>Rescue calls</th><th>Checks</th><th>Spend</th><th>Both targets</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="sub">An on-time reply arrives within two seconds. Validity is the share of on-time replies that pass a reference check. Spend uses assumed rates per 1,000 calls of $4 primary, $1.40 rescue and $0.60 verification.</p>
+</section>
+</div>
+<details id="guide" class="panel" open>
+<summary>中文导读 · 怎样判断模型是否值得切换？</summary>
+<p>先选 APAC 地区和 09:40，再切换 Global。全球准时率达标，但亚太地区服务已出现故障。改用 Fallback（故障时启用备用模型），准时率达标，回答有效率却下降。Checked fallback 多加一道校验，过滤了部分错误，也挡掉了一些正确回答。三种方案都需要继续排查。</p>
+<p>时间轴每五分钟移动一次，统计此前十五分钟。预算表示还能容许几次请求超时或没有得到答复，负数表示已经超额。橙色柱子表示消耗速度超标。右上角可导出英文交接单。以上使用模拟请求和假设计费。</p>
+</details>
+<details class="panel" id="import"><summary>Open a different replay offline</summary>
+<p>Run <code>python3 -B atlas.py --csv your-hour.csv --out local.json</code>, then select the new file. The browser reads it locally. Use only trusted output from the CLI. The walkthrough describes the bundled example.</p>
+<label>Load JSON <input id="file" type="file" accept=".json,application/json"></label>
+</details>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const scopes=['Global','APAC','EMEA','AMER'];
+const names={primary:'Primary only',fallback:'Fallback',checked:'Checked fallback'};
+const policies=Object.keys(names);
+const labels=['On time','Valid on time','Rescue calls','Checks','Spend','Both targets'];
+const fmt=n=>n.toLocaleString('en-US');
+const percent=(n,d)=>d?(100*n/d).toFixed(3)+'%':'No replies';
+const money=v=>'$'+(v.micro_usd/1e6).toFixed(4);
+const burn=v=>100*v.missed/v.requests;
+const timeOK=v=>v.remaining>=0;
+const both=v=>timeOK(v)&&v.quality_ok;
+const onTime=v=>percent(v.requests-v.missed,v.requests);
+const quality=v=>percent(v.valid,v.requests-v.missed);
+const utc=t=>new Date(t).toISOString().slice(0,16).replace('T',' ');
+const policyStats=v=>[onTime(v),quality(v),fmt(v.retries),fmt(v.checks),money(v),both(v)?'Met':'Missed'];
+let data,scope='APAC',policy='primary',slot=5,userFile=false;
+function validate(d){
+  if(d.schema!==1||typeof d.start!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:[0-5][05]Z$/.test(d.start)
+    ||!Number.isFinite(Date.parse(d.start))||utc(Date.parse(d.start)).replace(' ','T')+'Z'!==d.start
+    ||d.prices.primary!==4000||d.prices.fallback!==1400||d.prices.check!==600)throw Error();
+  for(const s of scopes)for(const p of policies){
+    const series=d.regions[s][p];
+    if(!Array.isArray(series)||series.length!==10)throw Error();
+    for(const v of series){
+      for(const k of ['requests','missed','valid','retries','checks','micro_usd','last_missed','last_requests','remaining']){
+        if(!Number.isSafeInteger(v[k])||(k!=='remaining'&&v[k]<0))throw Error();
+      }
+      if(!v.requests||!v.last_requests||v.last_missed>v.last_requests||v.last_requests>v.requests||
+        v.last_missed>v.missed||v.missed+v.valid>v.requests||v.retries>v.requests||v.checks>v.retries||
+        v.micro_usd!==4000*v.requests+1400*v.retries+600*v.checks||
+        v.remaining!==Math.floor(v.requests/100)-v.missed||
+        v.alert!==(v.remaining<0&&100*v.last_missed>2*v.last_requests)||
+        v.quality_ok!==(v.requests>v.missed&&200*v.valid>=199*(v.requests-v.missed)))throw Error();
+    }
+  }
+  return d;
+}
+function stamp(index){return Date.parse(data.start)+(index+3)*300000;}
+function period(){
+  const a=utc(stamp(slot)-900000),b=utc(stamp(slot));
+  return a+' – '+(a.slice(0,10)===b.slice(0,10)?b.slice(11):b)+' UTC';
+}
+function node(tag,txt,cls=''){const e=document.createElement(tag);e.textContent=txt;e.className=cls;return e;}
+function put(id,txt,warn=false){$(id).textContent=txt;$(id).classList.toggle('warning',warn);}
+function describe(v){
+  const peers=data.regions[scope],global=data.regions.Global[policy][slot];
+  const passing=policies.filter(p=>both(peers[p][slot]));
+  let action=both(v)?'Continue monitoring. Verify regional results before treating the change as safe.':
+    !timeOK(v)?'Inspect failed calls and slow replies separately. Check the affected route before changing traffic.':
+    'Sample invalid answers from the rescue path and the primary path before increasing traffic.';
+  if(!passing.length)action+=' No policy clears both targets here.';
+  const breaches=scopes.slice(1).filter(r=>!both(data.regions[r][policy][slot]));
+  const contrast=scope==='Global'?(breaches.length?'Regional target misses: '+breaches.join(', ')+'.':'Every region meets both targets in this window.'):
+    'Global on-time rate '+onTime(global)+' across '+fmt(global.requests)+' requests. '+(both(global)&&!both(v)?'The global result hides this regional issue.':'Each request has equal weight.');
+  return {headline:!timeOK(v)&&!v.quality_ok?'Both targets missed':!timeOK(v)?'On-time target missed':!v.quality_ok?'Validity target missed':'Both targets met',action,contrast};
+}
+function draw(){
+  const dict=data.regions[scope],series=dict[policy],v=series[slot],note=describe(v);
+  document.querySelectorAll('[data-scope]').forEach(b=>b.setAttribute('aria-pressed',String(scope===b.dataset.scope)));
+  $('policy').value=policy;$('end').value=slot;
+  put('source',userFile?'Local replay · assumed rates':'Synthetic incident · AI routing');
+  put('period',scope+' · '+period());put('clock',utc(stamp(slot)).slice(11)+' UTC');
+  put('status',v.alert?'Page on-call':both(v)?'Within targets':'Review required',!both(v));
+  put('ontime',onTime(v),!timeOK(v));put('quality',quality(v),!v.quality_ok);
+  put('missed',fmt(v.missed)+' missed of '+fmt(v.requests));put('labels',fmt(v.valid)+' valid of '+fmt(v.requests-v.missed));
+  put('budget',fmt(v.remaining),!timeOK(v));put('burn',burn(v).toFixed(2)+'× the allowed miss rate');
+  put('cost',money(v));put('volume',fmt(v.requests+v.retries+v.checks)+' total calls');
+  put('rule','Page when 15 min burn exceeds 1× and the last 5 min exceeds 2×. Last 5 min: '+(100*v.last_missed/v.last_requests).toFixed(2)+'×.');
+  for(const k of Object.keys(note))put(k,note[k]);
+  put('count',fmt(v.requests)+' original requests');
+  const peak=Math.max(1,...series.map(burn));
+  $('bars').replaceChildren(...series.map((x,i)=>{
+    const hour=utc(stamp(i)).slice(11),btn=node('button',''),bar=node('span','','track');
+    const fill=node('span','','fill'+(timeOK(x)?'':' over'));
+    fill.style.height=(100*burn(x)/peak)+'%';bar.append(fill);
+    btn.setAttribute('aria-label',hour+' UTC '+burn(x).toFixed(2)+' times budget');
+    btn.setAttribute('aria-pressed',String(i===slot));
+    btn.append(node('b',burn(x).toFixed(1)),bar,node('span',hour));
+    btn.onclick=()=>{slot=i;draw();$('bars').children[i].focus();};return btn;
+  }));
+  $('rows').replaceChildren(...policies.map(p=>{
+    const x=dict[p][slot],tr=node('tr','',p===policy?'selected':'');
+    const th=node('th',names[p]);th.scope='row';tr.append(th);
+    policyStats(x).forEach((t,i)=>{
+      const td=node('td',t);td.dataset.label=labels[i];
+      if(i===5)td.className=both(x)?'ok':'warning';tr.append(td);
+    });
+    return tr;
+  }));
+}
+function handoff(){
+  const peers=data.regions[scope],v=peers[policy][slot],note=describe(v);
+  return ['# Service Atlas | '+scope+' | '+names[policy], '',period(),userFile?'Local replay':'Synthetic incident','',
+    note.headline+'. '+(v.alert?'Page on-call.':'No two-window page.'),note.action,note.contrast,'',
+    'Misses: '+v.missed+' / '+v.requests+'. Remaining: '+v.remaining+'. Last five minutes: '+v.last_missed+' / '+v.last_requests+'.',
+    'Valid replies: '+v.valid+' / '+(v.requests-v.missed)+' on-time replies. Targets: 99% on time and 99.5% valid.', '',
+    '| Policy | '+labels.join(' | ')+' |','| --- | --- | --- | --- | --- | --- | --- |',
+    ...policies.map(p=>'| '+names[p]+' | '+policyStats(peers[p][slot]).join(' | ')+' |'),'',
+    'Estimated USD at assumed rates. Compare the next complete window before changing routing.',''].join('\n');
+}
+function load(d,local){
+  data=validate(d);userFile=local;$('download').disabled=false;$('app').hidden=false;put('message','');draw();
+}
+document.querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{scope=b.dataset.scope;draw();});
+$('policy').onchange=()=>{policy=$('policy').value;draw();};
+$('end').oninput=()=>{slot=Number($('end').value);draw();};
+$('download').onclick=()=>{
+  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([handoff()],{type:'text/markdown'}));
+  a.href=url;a.download='handoff-'+scope+'-'+policy+'-'+utc(stamp(slot)).slice(11).replace(':','')+'.md';
+  a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+};
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{if(f.size>1000000)throw Error();load(JSON.parse(await f.text()),true);}
+  catch{put('message','Invalid replay. Use a JSON file created with atlas.py.');}
+};
+fetch('./replay.json').then(r=>{if(!r.ok)throw Error();return r.json();}).then(d=>{if(!data)load(d,false);})
+.catch(()=>{if(!data){put('message','Open replay.json using the file picker below.');$('import').open=true;}});
+</script>
+</body>
+</html>
