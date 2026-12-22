@@ -2,11 +2,13 @@
 
 [**Open the incident dashboard**](https://weizechen020420-sketch.github.io/service-atlas/) · [Request counters](windows.csv) · [Replay engine](atlas.py) · [Computed windows](replay.json)
 
-A model endpoint meets its global target while one region misses 408 requests in fifteen minutes. A fallback restores the on-time rate there, but the share of valid replies drops below the quality target. Which decision should the next shift take?
+At 09:40 UTC the global dashboard shows 99.037% of requests on time. In APAC, **408 of 5,876** requests failed or arrived late in the same 15 minutes. The regional allowance was 58.
 
-Service Atlas reconstructs 120 views of one synthetic incident. It compares reliability, answer quality and estimated spend for the same original requests. This is a personal project built with Python, JavaScript and synthetic counters. No production traffic, API keys, provider bills or live paging services are involved.
+Switching to fallback brings the miss count down to 35, but too many replies are invalid. Checking each fallback reply pushes misses back up to 84. None of the three routes meets both targets.
 
-## A two-minute incident review
+The dashboard replays one synthetic incident across 120 combinations of time, region and routing policy. The Python replay and JavaScript dashboard use the same request counts. Costs are estimates.
+
+## Replaying the APAC incident
 
 1. Open **APAC → Primary only** at **09:40 UTC**. The preceding 15 minutes contain 5,876 requests. Of those, 398 fail and 10 arrive late. Only 58 misses are allowed. The team is 350 over budget.
 2. Switch to **Global**. Other regions bring the total to 73,414 requests. The combined on-time rate is 99.037%, just above target. Weighting by request volume hides the regional problem.
