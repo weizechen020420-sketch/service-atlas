@@ -4,7 +4,7 @@
 
 A model endpoint meets its global target while one region misses 408 requests in fifteen minutes. A fallback restores the on-time rate there, but the share of valid replies drops below the quality target. Which decision should the next shift take?
 
-Service Atlas reconstructs 120 views of one synthetic incident. It compares reliability, answer quality and estimated spend for the same original requests. This is an AI-assisted personal project built with Python, JavaScript and synthetic counters. No production traffic, API keys, provider bills or live paging services are involved.
+Service Atlas reconstructs 120 views of one synthetic incident. It compares reliability, answer quality and estimated spend for the same original requests. This is a personal project built with Python, JavaScript and synthetic counters. No production traffic, API keys, provider bills or live paging services are involved.
 
 ## A two-minute incident review
 
